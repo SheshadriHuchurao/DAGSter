@@ -1,0 +1,299 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+    # Skip CI on draft PRs to avoid burning runner minutes on
+    # work-in-progress pushes.  When the author marks the PR "Ready
+    # for review", GitHub fires ``ready_for_review`` and CI runs once
+    # on the latest commit.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+# Cancel any in-progress runs for the same ref. Pushes to main always
+# run to completion (concurrency group keys to the SHA so two pushes
+# never collide on each other), every other ref keeps only the newest
+# run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  ALL_PY_FILES: sharkninja tests *.py
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Detects whether any non-docs files changed. Docs-only PRs skip the
+  # heavy jobs (lint/type/pylint/sql/tests), which still satisfies any
+  # required checks because GitHub branch protection treats a skipped
+  # required job as passing.
+  # ---------------------------------------------------------------------
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # On pull_request events, an empty token disables the REST API
+          # file-listing path and makes the action diff against git
+          # history instead. This avoids intermittent GitHub "Unicorn"
+          # HTML error pages breaking the detect-changes job.
+          token: ''
+          base: ${{ github.event.pull_request.base.ref }}
+          # ``predicate-quantifier: every`` makes a path match only when
+          # it satisfies every pattern in the filter (i.e. matches the
+          # positive ``**`` and is not excluded by any ``!`` rule).
+          # Without this, the action defaults to ``some``, which would
+          # make ``**`` match every path and silently disable the
+          # exclusions below -- meaning docs-only PRs would still run
+          # the full heavy CI suite.
+          predicate-quantifier: 'every'
+          # ``code`` is true when at least one non-doc file changed.
+          # On pushes to main (no base ref to diff against) the filter
+          # action treats every path as changed, so main pushes always
+          # run the full suite.
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!**/README*'
+              - '!docs/**'
+              - '!.gitignore'
+              - '!LICENSE'
+
+  # ---------------------------------------------------------------------
+  # Shared install step.
+  #
+  # Every parallel check job restores the same uv cache + venv so we pay
+  # the dependency install cost once per cache miss (instead of once per
+  # job).  ``astral-sh/setup-uv`` caches uv's download/build directory,
+  # keyed by ``cache-dependency-glob`` below, so unrelated source edits
+  # do not bust it.  Note: this project installs from ``setup.py`` in
+  # editable mode (no lockfile), so the cache speeds up re-installs but
+  # does not by itself guarantee reproducible resolutions.
+  # ---------------------------------------------------------------------
+  setup:
+    name: Setup
+    runs-on: ubuntu-24.04
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    outputs:
+      cache-key: ${{ steps.cache-key.outputs.value }}
+      python-version: ${{ steps.py.outputs.python-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.12.14'
+      - id: cache-key
+        # The venv's ``bin/python`` symlinks into the toolcache, so key on the
+        # interpreter path; downstream jobs reuse this job's exact version.
+        run: |
+          echo "value=venv-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}" >> $GITHUB_OUTPUT
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            setup.py
+            setup.cfg
+            pyproject.toml
+      - name: Restore venv
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ steps.cache-key.outputs.value }}
+      - name: Create venv and install packages
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+  # ---------------------------------------------------------------------
+  # Format + import-order checks.
+  #
+  # Cheap but kept in their own job so failures are reported quickly
+  # without waiting on slower static analysis or tests.
+  # ---------------------------------------------------------------------
+  lint-format:
+    name: Lint & Format
+    runs-on: ubuntu-24.04
+    needs: setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Check for Unsorted Imports
+        run: isort --check $ALL_PY_FILES
+      - name: Check the Format of Python Files
+        run: black --check $ALL_PY_FILES
+      - name: Check Secret Logging
+        run: invoke check-secret-logging
+
+  # ---------------------------------------------------------------------
+  # Static type checking.  Caches the .mypy_cache between runs; on a
+  # warm cache mypy is dramatically faster.
+  # ---------------------------------------------------------------------
+  type-check:
+    name: Type Check
+    runs-on: ubuntu-24.04
+    needs: setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Restore mypy cache
+        # Key matches the venv cache inputs (interpreter path + all
+        # dependency/config files) so that any change which could affect
+        # mypy's resolved types -- a dep bump, a pyproject.toml setting
+        # change, or a Python patch upgrade -- forces a fresh analysis.
+        uses: actions/cache@v4
+        with:
+          path: .mypy_cache
+          key: mypy-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}-${{ github.sha }}
+          restore-keys: |
+            mypy-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}-
+            mypy-${{ runner.os }}-${{ env.pythonLocation }}-
+            mypy-${{ runner.os }}-
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Type Check
+        run: invoke type-check
+
+  # ---------------------------------------------------------------------
+  # Pylint runs on all processors (jobs=0 in .pylintrc) without the
+  # duplicate-code check. It runs alone so other jobs do not wait on it.
+  # ---------------------------------------------------------------------
+  analyze-python:
+    name: Analyze Python
+    runs-on: ubuntu-24.04
+    needs: setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Analyze Python Code
+        run: invoke analyze-python
+
+  # ---------------------------------------------------------------------
+  # Each group runs separately to reduce pairwise comparisons.
+  # The check does not compare files from different groups.
+  # ---------------------------------------------------------------------
+  analyze-duplicate-code:
+    name: Analyze Duplicate Python Code (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    needs: setup
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: sharkninja
+            paths: sharkninja
+          - group: tests
+            paths: tests *.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Analyze Duplicate Code
+        run: invoke analyze-duplicate-code --paths "${{ matrix.paths }}"
+
+  # ---------------------------------------------------------------------
+  # SQLFluff -- fast, kept as its own job so a SQL-only PR does not
+  # also wait on Python static analysis.
+  # ---------------------------------------------------------------------
+  analyze-sql:
+    name: Analyze SQL
+    runs-on: ubuntu-24.04
+    needs: setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Analyze SQL Code
+        run: invoke analyze-sql
+
+  # ---------------------------------------------------------------------
+  # Unit tests via ``invoke test-units`` (coverage run + pytest, then
+  # ``coverage report --fail-under=80``).  Caches ``.pytest_cache`` so
+  # test collection is faster on re-runs.
+  # ---------------------------------------------------------------------
+  test-units:
+    name: Unit Tests
+    runs-on: ubuntu-24.04
+    needs: setup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.setup.outputs.python-version }}
+      - name: Restore venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ needs.setup.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: Restore pytest cache
+        # Key matches the venv cache inputs so changes to pytest /
+        # coverage config in pyproject.toml (or any dep change) start
+        # from a clean cache.
+        uses: actions/cache@v4
+        with:
+          path: .pytest_cache
+          key: pytest-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}-${{ github.sha }}
+          restore-keys: |
+            pytest-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}-
+            pytest-${{ runner.os }}-${{ env.pythonLocation }}-
+            pytest-${{ runner.os }}-
+      - name: Activate venv
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
+      - name: Test Units
+        run: invoke test-units

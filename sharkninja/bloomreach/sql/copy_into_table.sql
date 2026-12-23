@@ -1,0 +1,12 @@
+COPY INTO {table_name}
+FROM @{stage_name}
+FILE_FORMAT = (
+    TYPE = 'CSV',
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"',
+    SKIP_HEADER = 1,
+    TIMESTAMP_FORMAT = 'MM/DD/YYYY HH12:MI:SS AM',
+    ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE
+);
+UPDATE {table_name}
+SET _loaded_at = CURRENT_TIMESTAMP()
+WHERE _loaded_at IS NULL;

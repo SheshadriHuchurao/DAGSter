@@ -1,0 +1,7 @@
+[sqlfluff:templater:python:context]
+
+source_table=D2C_UNITED_STATES_ORDERS
+modified_after=2026-10-12
+history_start_date=2023-06-01
+timezone=America/New_York
+max_orders=20

@@ -1,0 +1,10 @@
+[sqlfluff:templater:python:context]
+
+table_name=ADMITAD.ACTIONS_REPORT
+stage_name=ADMITAD.ADMITAD_ACTIONS_STAGE
+column_name=action_data
+schema_name=ADMITAD
+bucket=example-bucket
+dir_=admitad_api/actions
+key_id=example_key
+secret_key=example_secret

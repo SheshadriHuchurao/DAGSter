@@ -1,0 +1,7 @@
+[sqlfluff:templater:python:context]
+
+schema_name=TRACKIT
+table_name=TRACKIT.TRACKIT_SHIPMENTS
+staging_table=TRACKIT.TRACKIT_SHIPMENTS_STAGING
+stage_name=TRACKIT.TRACKIT_SHIPMENTS_STAGE
+file_path=dt=2026-01-01/all_active_shipments_20260101T070000.json.gz

@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS engagements (
+    start_time TIMESTAMP_TZ NOT NULL,
+    end_time TIMESTAMP_TZ NOT NULL,
+    duration INT NOT NULL,
+    engagement_id CHAR(22) NOT NULL PRIMARY KEY,
+    channels ARRAY NOT NULL,
+    direction VARCHAR(8) NOT NULL,
+    flows ARRAY,
+    queues ARRAY NOT NULL,
+    agents ARRAY,
+    queue_wait_type VARCHAR(12) NOT NULL,
+    talk_duration INT NOT NULL,
+    flow_duration INT NOT NULL,
+    waiting_duration INT NOT NULL,
+    handling_duration INT NOT NULL,
+    wrap_up_duration INT NOT NULL,
+    voice_mail INT NOT NULL,
+    dispositions ARRAY,
+    notes ARRAY,
+    transcript_url VARCHAR,
+    survey_id CHAR(22),
+    _loaded_at TIMESTAMP_TZ NOT NULL,
+    CONSTRAINT fkey FOREIGN KEY (engagement_id)
+    REFERENCES engagement_reports (engagement_id)
+);

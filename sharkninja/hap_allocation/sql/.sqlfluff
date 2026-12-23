@@ -1,0 +1,7 @@
+[sqlfluff:templater:python:context]
+
+table_name=HAP_ALLOCATION_FORECAST
+staging_table=_STG_HAP_ALLOCATION_FORECAST
+history_table=_LOAD_HISTORY
+s3_key=hap/HAP_Allocation_Forecast_20261016_100000.csv
+etag=abc123

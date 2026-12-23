@@ -1,0 +1,16 @@
+type: sharkninja.components.CustomDltZoomComponent
+
+attributes:
+  loads:
+    - source: .assets.evaluations.evaluation_source
+      pipeline: .assets.evaluations.evaluation_pipeline
+      translation:
+        group_name: "zoom"
+        metadata:
+          method: .assets.evaluations.evaluations_source
+    - source: .assets.interactions.interaction_source
+      pipeline: .assets.interactions.interaction_pipeline
+      translation:
+        group_name: "zoom"
+        metadata:
+          method: .assets.interactions.interactions_source

@@ -1,0 +1,1 @@
+"""Quilt asset sub-package."""

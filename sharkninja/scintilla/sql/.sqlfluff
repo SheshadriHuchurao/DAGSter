@@ -1,0 +1,16 @@
+[sqlfluff:templater:python:context]
+
+table_name=SCINTILLA.SHARED_TABLE
+stage_name=SCINTILLA.SHARED_TABLE_STAGE
+run_path=run-id
+table_version=1
+condition="BUS_DT" IN ('2026-10-12', '2026-10-13')
+column_definitions="BUS_DT" DATE, "QTY" NUMBER(18,2)
+column_definition="BUS_DT" DATE
+column_names=BUS_DT, QTY
+column_selects=$1:"bus_dt"::DATE AS "BUS_DT", $1:"qty"::NUMBER(18,2) AS "QTY"
+schema_name=SCINTILLA
+table=SHARED_TABLE
+versions_table=SCINTILLA.LOADED_VERSIONS
+column_name="QTY"
+column_type=NUMBER(38,2)

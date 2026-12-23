@@ -1,0 +1,3 @@
+[sqlfluff:templater:python:context]
+table_name=bloomreach_customer_daily
+stage_name=bloomreach_stage

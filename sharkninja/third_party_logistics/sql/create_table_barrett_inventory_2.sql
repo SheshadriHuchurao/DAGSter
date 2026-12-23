@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS barrett_inventory_2 (
+    custid INT NOT NULL,
+    facility CHAR(3) NOT NULL,
+    item VARCHAR(200) NOT NULL,
+    item_description VARCHAR(500) NOT NULL,
+    av_onhand INT NOT NULL,
+    allocated INT NOT NULL,
+    rw INT NOT NULL,
+    rs INT NOT NULL,
+    qu INT NOT NULL,
+    oh INT NOT NULL,
+    rt INT NOT NULL,
+    re INT NOT NULL,
+    pd INT NOT NULL,
+    dm INT NOT NULL,
+    su INT NOT NULL,
+    other INT NOT NULL,
+    total_qty INT NOT NULL,
+    saleable_inv INT NOT NULL,
+    _loaded_at TIMESTAMP_TZ NOT NULL,
+    _file_name CHAR(60) NOT NULL,
+    PRIMARY KEY (_file_name, item)
+);

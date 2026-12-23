@@ -1,0 +1,12 @@
+COPY INTO {data_set_name}
+FROM @the_stage
+FILES = ('{file}')
+FILE_FORMAT
+= (
+    PARSE_HEADER = true,
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"',
+    FIELD_DELIMITER = '{delimiter}',
+    ERROR_ON_COLUMN_COUNT_MISMATCH = false
+)
+MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE
+INCLUDE_METADATA = (_loaded_at = METADATA$START_SCAN_TIME);

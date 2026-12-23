@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS recordings (
+    recording_id CHAR(22) NOT NULL PRIMARY KEY,
+    cc_queue_id CHAR(22),
+    queue_name VARCHAR,
+    recording_duration INT NOT NULL,
+    download_url VARCHAR NOT NULL,
+    transcript_url VARCHAR NOT NULL,
+    playback_url VARCHAR NOT NULL,
+    recording_start_time TIMESTAMP_TZ NOT NULL,
+    recording_end_time TIMESTAMP_TZ NOT NULL,
+    user_id CHAR(22),
+    display_name VARCHAR,
+    user_email VARCHAR,
+    recording_type CHAR(9) NOT NULL,
+    channel VARCHAR NOT NULL,
+    direction VARCHAR(8) NOT NULL,
+    owner_id VARCHAR,
+    owner_name VARCHAR,
+    owner_type VARCHAR(5) NOT NULL,
+    engagement_id CHAR(22) NOT NULL,
+    flow_name VARCHAR,
+    flow_id CHAR(22),
+    CONSTRAINT fkey FOREIGN KEY (engagement_id)
+    REFERENCES engagement_reports (engagement_id)
+);

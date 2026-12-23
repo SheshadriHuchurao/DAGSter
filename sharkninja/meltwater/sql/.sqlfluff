@@ -1,0 +1,13 @@
+[sqlfluff:templater:python:context]
+
+schema_name=MELTWATER
+file_format=MELTWATER.MELTWATER_JSON_FORMAT
+searches_table=MELTWATER.SEARCHES
+analytics_table=MELTWATER.SEARCH_ANALYTICS
+load_buffer_table=MELTWATER.SEARCH_ANALYTICS_LOAD_BUFFER
+engagement_table=MELTWATER.SEARCH_ENGAGEMENT
+engagement_load_buffer_table=MELTWATER.SEARCH_ENGAGEMENT_LOAD_BUFFER
+top_analytics_table=MELTWATER.SEARCH_TOP_ANALYTICS
+top_analytics_load_buffer_table=MELTWATER.SEARCH_TOP_ANALYTICS_LOAD_BUFFER
+stage_name=MELTWATER.SEARCH_ANALYTICS_STAGE
+file_path=example-run/search_analytics.json

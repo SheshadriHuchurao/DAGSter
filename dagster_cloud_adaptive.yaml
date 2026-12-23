@@ -1,0 +1,6 @@
+locations:
+  - location_name: SharkNinja-Adaptive
+    code_source:
+      module_name: sharkninja.adaptive.definitions
+    build:
+      directory: .

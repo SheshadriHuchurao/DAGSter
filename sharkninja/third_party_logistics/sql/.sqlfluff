@@ -1,0 +1,14 @@
+[sqlfluff:templater:python:context]
+
+# replace_metro_files.sql
+table_name=DUMMY_TABLE
+stage_name=DUMMY_STAGE
+columns=a, b
+positions=$1, $2
+file_names="'a.csv'"
+object_list="'a.csv/delivery.csv.gz'"
+
+# delete_partition_rows.sql, copy_partition_file.sql
+scope=file_name = 'a.csv'
+expressions=$1, NULL, metadata$start_scan_time, 'a.csv'
+object_name="'2026/09/01.csv.gz'"

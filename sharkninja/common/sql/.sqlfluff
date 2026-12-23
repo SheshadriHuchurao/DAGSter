@@ -1,0 +1,38 @@
+[sqlfluff:templater:python:context]
+
+# create_and_set_schema.sql
+domain_name=zoom
+
+# copy_into_batch_table.sql
+batch_table_name=a_batch
+
+# copy_into_table.sql
+data_set_name=engagements
+file=video/2024/08/07.csv.gz
+
+# copy_into_table_loaded_time.sql
+delimiter=,
+
+# copy_partitions_into_table.sql
+file_list="'2025/06/12.csv.gz', '2025/06/13.csv.gz'"
+
+# create_stage.sql
+stage_name=engagements
+bucket=sn-snowflake
+dir_=data/zoom
+key_id=an_id
+secret_key=a_secret
+
+# increase_precision.sql
+column_name=PR LINE QTY
+scale=2
+
+# merge.sql
+batch_column_names=a_batch.engagement_id,a_batch.channels
+destination_column_names=engagement_id,channels,direction
+join_condition=a.engagement_id = b.engagement_id
+update_assignments=a.channels = a_batch.channels
+
+# tag_table.sql
+job_name=zoom_journey
+op_name=journey_pipeline

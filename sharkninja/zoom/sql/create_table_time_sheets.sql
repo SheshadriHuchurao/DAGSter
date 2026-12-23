@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS time_sheets (
+    user_id CHAR(22) NOT NULL,
+    display_name VARCHAR NOT NULL,
+    ready_duration INT,
+    ready_percentage INT,
+    not_ready_duration INT,
+    not_ready_percentage INT,
+    occupied_duration INT,
+    occupied_percentage INT,
+    online_duration INT NOT NULL,
+    offline_duration INT,
+    inbound_average_voice_call_talking_duration INT,
+    average_video_call_talking_duration INT,
+    average_wrap_up_duration INT NOT NULL,
+    start_time_interval TIMESTAMP_TZ NOT NULL,
+    end_time_interval TIMESTAMP_TZ NOT NULL,
+    total_outbound_voice_call INT,
+    total_outbound_voice_call_duration INT,
+    total_inbound_voice_call INT,
+    total_inbound_voice_call_duration INT,
+    CONSTRAINT pkey PRIMARY KEY (user_id, start_time_interval)
+);

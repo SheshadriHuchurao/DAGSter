@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS vw_fo_status_combined (
+    order_summary VARCHAR(255),
+    fulfillment_order_number VARCHAR(30) NOT NULL,
+    line_number INTEGER NOT NULL,
+    product_code VARCHAR(20),
+    shipped_quantity INTEGER,
+    status VARCHAR(20),
+    tracking_number VARCHAR(500),
+    provider VARCHAR(100),
+    date_dispatched TIMESTAMP_NTZ(6),
+    sf_sync_status CHAR(1),
+    sent_to_warehouse VARCHAR(3),
+    last_update_date TIMESTAMP_NTZ(6) NOT NULL,
+    creation_date TIMESTAMP_NTZ(6),
+    cancellation_reason VARCHAR(250),
+    fulfillment_order_id VARCHAR(30),
+    fulfillment_order_line_item_id VARCHAR(20) NOT NULL PRIMARY KEY,
+    source_region VARCHAR(4),
+    _loaded_at TIMESTAMP_TZ NOT NULL
+);

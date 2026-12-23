@@ -1,0 +1,40 @@
+[sqlfluff:templater:python:context]
+
+# merge_manifest_row.sql
+attachment_key="'k'"
+feed_id="'acme_pickslip'"
+status="'LOADED'"
+status_reason=NULL
+candidate_feeds=NULL
+graph_message_id="'m'"
+internet_message_id=NULL
+attachment_id="'a'"
+attachment_name="'a.csv'"
+sender=NULL
+matched_alias=NULL
+received_at="'2026-10-07T10:33:44+00:00'"
+received_date="'2026-10-07'"
+size_bytes=1
+content_sha256=NULL
+raw_s3_uri=NULL
+rows_loaded=NULL
+rows_deleted=NULL
+dagster_run_id="'r'"
+
+# count_quarantined.sql
+lookback_days=30
+
+# delete_partition_rows.sql, copy_partition_file.sql, create_table_feed.sql
+table_name=VENDOR_EMAIL_TABLE
+stage_name=VENDOR_EMAIL_STAGE
+columns=a, b
+scope=_attachment_key IN ('k')
+expressions=$1, NULL, metadata$start_scan_time, 'a.csv'
+object_name="'2026-10-07/k/000-a.csv.gz'"
+
+# create_table_feed.sql
+column_definitions=a VARCHAR, b NUMBER(38,0)
+
+# select_identity_values.sql
+table=drayage_cf
+column=final_dest

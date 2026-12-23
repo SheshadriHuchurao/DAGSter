@@ -1,0 +1,9 @@
+[sqlfluff:templater:python:context]
+
+Database=PROD
+YearFrom=2025
+YearTo=2026
+FiscalYear=2025
+CteColumns='proposed_ship_amount AS proposed_ship_amount_2025'
+Condition='proposed_ship_amount_2025 <> 0'
+FinalColumns='proposed_ship_amount_2025 AS "2025 Proposed Shipment $"'

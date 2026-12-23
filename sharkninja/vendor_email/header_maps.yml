@@ -1,0 +1,11 @@
+# feed_id: {source header: declared column name}. "" drops the source header.
+nfi_607_pickslip:
+  2nd Flag Received Date and Time: routing_received_date
+  Appointment Number: appointment_note
+  1st Flag Received Date and Time: shipment_create_date
+  shipment_create_date: ""
+dsv_pickslip_d2c:
+  customer_scheduled_ship_date: customer_scheduled_ship_date_
+  shipment_create_date: shipment_create_date_
+  departure_time: departure_time_
+  order_end_date: order_end_date_

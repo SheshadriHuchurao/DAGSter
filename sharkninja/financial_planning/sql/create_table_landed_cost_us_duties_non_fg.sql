@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS landed_cost_us_duties_non_fg (
+    brand_name varchar,
+    sku varchar,
+    item_description varchar,
+    category varchar,
+    subcategory varchar,
+    item_active varchar,
+    master_item varchar,
+    subtype varchar,
+    us_tariff_code varchar,
+    base_duty varchar,
+    us_tariff_section_232_steel_aluminum_global_imports varchar,
+    us_tariff_section_301_25_pct_l_1_3_7_5_pct_l_4a_cn_imports varchar,
+    start_month varchar,
+    start_year varchar,
+    end_month varchar,
+    end_year varchar,
+    _loaded_at timestamp_tz NOT NULL,
+    _file_name varchar(255) NOT NULL
+);

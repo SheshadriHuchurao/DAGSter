@@ -1,0 +1,1183 @@
+{
+  "info": {
+    "_postman_id": "02a7ab60-367c-4197-b717-f8da0a3b1ac7",
+    "name": "LightSource API",
+    "description": "Shows invocations that can be used to create an API key and then query a supplier team by supplier ID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49993852"
+  },
+  "item": [
+    {
+      "name": "Auth and Teams",
+      "item": [
+        {
+          "name": "Authenticate Session",
+          "protocolProfileBehavior": {
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Authenticates with the API using email + password.\n#\n# This will set two cookies, SID, XSRF. \n# You must include the SID cookie in subsequent requests.\n# You must take the XSRF value and set it in the `ls-xsrf` header in subsequent requests.\n\n# Note: Using API key is the preferred method to access Lightsource API. You can get started by looking at the `Create API Key` bundle\nmutation Authenticate($email: String!, $password: String!) {\n  accountsUserSignInWithPassword(\n  input: { email: $email, password: $password }\n  ) {\n    session {\n        currentUser {\n            id\n            emailAddress\n        }\n    }\n  }\n}\n",
+                "variables": "{\n    \"email\":\"{{lightsource_email}}\",\n    \"password\": \"{{lightsource_password}}\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Teams",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "ls-xsrf",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Lists all of the LightSource teams belonging to the current active user.\n#\n# You can use the id value from any of the entries in the `Set Active Team` request.\nquery CurrentUserTeams {\n  session {\n    currentUser{\n      teamList(first:9999, query:\"\"){\n        edges{\n          node {\n            id\n            namespace\n          }\n        }\n      }\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Active Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "ls-xsrf",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation SetActiveTeam($teamId: ID!) {\n\taccountsSetActiveTeam(input: { teamId: $teamId }) {\n\t\tresult {\n\t\t\t... on UserSession {\n\t\t\t\tcurrentTeam {\n\t\t\t\t\tid\n\t\t\t\t\tdisplayName\n\t\t\t\t}\n\t\t\t}\n\t\t\t... on SetActiveTeamFailure {\n\t\t\t\tfailureType\n\t\t\t}\n\t\t}\n\t}\n}\n",
+                "variables": "{\n    \"teamId\":\"myteamid\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create API Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "ls-xsrf",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Creates a new API key for the active user + team combination.\n#\n# This API can be used as bearer auth in place of the SID cookie.\n# Note, you can adjust the expiration of this api key by overriding the `daysToExpiry` value.\nmutation CreateApiKey {\n  accountsApiKeyCreate(input:{\n    daysToExpiry:90\n  }){\n    key\n    newApiKey{\n      node{\n        id\n        expiration\n      }\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Team Membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Lists all of the users on the active team along with metadata like their role.\nquery CurrentUserTeams {\n  session {\n    currentTeam{\n        ...TeamWithMembership\n    }\n  }\n}\n\nfragment TeamWithMembership on LightSourceTeam {\n    namespace\n    displayName\n    members(first: 999) {\n        edges {\n            node {\n                user {\n                    emailAddress\n                    display\n                }\n                teamMemberRole\n                joined\n                lastLogin\n            }\n        }\n    }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Updating Item w/ File & Custom Property Visibility",
+          "item": [
+            {
+              "name": "Uploading File (Step 1)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "https://{{lightsource_base_domain}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{lightsource_api_key}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "# LightSource's UserFile entity represents attachments across the entirety of the system.\n#\n# Whether it's an Item attachment (e.g. CAD), a data room file, a message attachment etc, all of\n# these entities are UserFiles. In fact, the same unique UserFile can be linked to multiple entites\n# at the same time. As long as you have the UserFile id, you can attach to to an item and send it as an\n# attachment to a message thread message without re-uploading the file.\n#\n# As a result, in order to create an Item attachment file, you must first create a UserFile and then\n# update the Item with the UserFile id.\n#\n# File uploading is optimized using AWS cloudfront under the hood, so creating a UserFile consists of three steps:\n#\n# 1. Request an upload from LightSource and receive a secure upload URL.\n# 2. PUT your file to the secure upload URL.\n# 3. Confirm with LightSource that you have completed your file PUT and add any file metadata.\n#\n#\n#\n# Step 1.\n#\n# Fetch the url in which we will put the file in\n#\n# Input:\n# mimeType (optional) -> The mime type of the uploaded file (e.g \"application/zip\")\n#\n# Payload:\n# uploadUrl -> The signed url which we will upload the file to\n# pendingUpload (id) -> The pending file id that we will pass to finalize upload request\nmutation userFilePrepareUploadMutation($input: UserFilePrepareUploadInput!) {\n  userFilePrepareUpload(input: $input) {\n    uploadUrl\n    pendingUpload {\n      id\n    }\n  }\n}\n",
+                    "variables": "{\n  \"input\": {\n    \"mimeType\": \"\"\n  }\n}"
+                  }
+                },
+                "url": {
+                  "raw": "https://api.{{lightsource_base_domain}}/graphql",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                "{{lightsource_base_domain}}"
+                  ],
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Uploading File (Step 2)",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "# Upload the file to the url that we get\n# \n# Follow these steps to upload the file:\n# 1. Copy the URL to the URL box above\n# 2. Change the HTTP method to Put\n# 3. Change the body type to binary and upload the file\n# 4. Send the request\n#\n# Note that this is not a graphql request made to LightSource server",
+                    "variables": ""
+                  }
+                },
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Uploading File (Step 3)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "https://{{lightsource_base_domain}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{lightsource_api_key}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "# This step finalized the file upload and get the user file id\n#\n# Input:\n# fileId -> The pending upload ID we fetch in step 1\n# fileName -> The name of the file\n# accessLevel -> The permissioning for the file (PRIVATE, PUBLIC_LIGHTSOURCE, PUBLIC_INTERNET)\n#\n# Payload:\n# pendingUpload\n# - status -> The status of the upload (e.g COMPLETE, PENDING, POSSIBLE_VIRUS_DETECTED, INTERNAL_ERROR)\n# - userFile.id -> The id of the successfuly uploaded file\nmutation userFileFinalizeUploadMutation($input: UserFileFinalizeUploadInput!) {\n  userFileFinalizeUpload(input: $input) {\n    pendingUpload {\n      status\n      userFile {\n        id\n      }\n    }\n  }\n}\n",
+                    "variables": "{\n  \"input\": {\n    \"fileId\": \"\",\n    \"fileName\": \"\",\n    \"accessLevel\": \"\"\n  }\n}"
+                  }
+                },
+                "url": {
+                  "raw": "https://api.{{lightsource_base_domain}}/graphql",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                "{{lightsource_base_domain}}"
+                  ],
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Attaching File to Item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "https://{{lightsource_base_domain}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{lightsource_api_key}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "# This step attaches the user file id to the desired part\n#\n# Input:\n# partRevisionId -> The id of the part revision you are updating\n# partRevisionGeneration -> The generation of the revision you are updating\n# updateOption\n# - addFiles -> The file ids you are attaching to the item\n# - removeFiles -> The file ids you are removing from the item\n#\n# NB: Use the item search query to collect the partRevisionId and partRevisionGeneration of the items you are trying to update\n#\n# Payload:\n# Parts\n# - id -> The id of the updated file\n# - externalId -> Id from external source\n# - files -> List of the files attached to the latest revision of the item\nmutation AttachFilesToItemMutation($input: BatchUpdatePartsInput!) {\n  updateParts(input: $input) {\n    parts {\n      id\n      externalId\n      latestRevision {\n        files {\n            edges {\n                node {\n                    id\n                    name\n                }\n            }\n        }\n      }\n    }\n  }\n}\n",
+                    "variables": "{\n  \"input\": {\n    \"options\" : [\n      {\n        \"partRevisionId\": \"\",\n        \"partRevisionGeneration\": 0,\n        \"updateOption\": {\n          \"addFiles\": [],\n          \"removeFiles\": []\n        }\n      }\n    ]\n  }\n}"
+                  }
+                },
+                "url": {
+                  "raw": "https://api.{{lightsource_base_domain}}/graphql",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                "{{lightsource_base_domain}}"
+                  ],
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Changing Visibility of Custom Property (Step 1)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "https://{{lightsource_base_domain}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{lightsource_api_key}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "graphql",
+                  "graphql": {
+                    "query": "# This step attaches the user file id to the desired part\n#\n# Input:\n# partRevisionId -> The id of the part revision you are updating\n# partRevisionGeneration -> The generation of the revision you are updating\n# updateOption\n# - customProperties -> The complete list of custom properties that will be attached to the items\n#\n# Each custom property contains:\n# - metadataId: the id of the custom property type in LightSource\n# - visibility: the access permission for the custom property\n# - numberValue\n# - stringValue\n# - user\n#\n# Only one of (numberValue, stringValue, user) needs to be passed in (depending on the custom property type)\n# Visibility options: (INTERNAL, SUPPLIERS)\n#\n# Payload:\n# Parts\n# - id -> The id of the updated file\n# - externalId -> Id from external source\n# - customProperties -> List of the custom properties attached to the latest revision of the item\nmutation AttachFilesToItemMutation($input: BatchUpdatePartsInput!) {\n  updateParts(input: $input) {\n    parts {\n      id\n      externalId\n      latestRevision {\n        customProperties {\n          edges {\n            node {\n              metadata {\n                name\n              }\n              visibility\n              numberValue\n              stringValue\n              userValue {\n                id\n                emailAddress\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+                    "variables": "{\n  \"input\": {\n    \"options\" : [\n      {\n        \"partRevisionId\": \"\",\n        \"partRevisionGeneration\": 0,\n        \"updateOption\": {\n          \"customProperties\": [{\n            \"metadataId\": \"\",\n            \"visibility\": \"\",\n            \"stringValue\": \"\"\n          }]\n        }\n      }\n    ]\n  }\n}"
+                  }
+                },
+                "url": {
+                  "raw": "https://api.{{lightsource_base_domain}}/graphql",
+                  "protocol": "https",
+                  "host": [
+                    "api",
+                "{{lightsource_base_domain}}"
+                  ],
+                  "path": [
+                    "graphql"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Item Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Root request for extracting all item information.\n# \n# Use the schema.graphql to determine all of the possible fields that you can query on the part search node.\nquery ItemSearch($query: String!, $first: Int!) {\n      partSearch(query: $query, first: $first) {\n    edges {\n      node {\n        id\n        # MongoDB ID\n        externalId\n        # Fetch all revisions/history for this item\n        revisions {\n            edges {\n                node {\n                    id\n                    name\n                    num\n                }\n            }\n        }\n        latestRevision {\n          # Part Revision ID\n          id\n          # Part Revision Generation\n          generation\n          # Part Description\n          name\n          # Part Number\n          num\n          # Default UOM\n          quantityPreferredUnit\n          \n          # Fetch all custom properties\n          customProperties(first: 20) {\n            edges {\n              node {\n                metadata {\n                  name\n                  id\n                }\n                visibility\n                numberValue\n                stringValue\n                userValue{\n                  id\n                  emailAddress\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+                "variables": "{\n    \"query\": \"\",\n    \"first\": 15\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Metadata Update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Mutation that updates item metadata.\n#\n# Metadata could be category or external id\nmutation ItemMetadataUpdate($input: PartMetadataBatchUpdateInput!) {\n  partUpdateMetadataBatch(input: $input) {\n    # Response payload contains all updated parts which can be queried\n    parts {\n      id\n      externalId\n      latestRevision {\n        name\n        num\n      }\n    }\n  }\n}",
+                "variables": "{\n    \"input\": {\n        \"updates\":[\n            {\n                \"partId\": \"LightSourcePartId\",\n                \"externalId\": \"New external ID\"\n            },\n            {\n                \"partId\": \"second part\",\n                \"externalId\": \"New external ID2\"\n            }\n        ]\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Item Update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Item update API for smaller update operations.\n#\n# This API has a lot of options, especially around the details of the PartUpdateOptions.\n# It's best to take a look at the schema for all of the available options. We show a few\n# common ones below like custom properties and files.\n#\n# Note that all files need to have already been uploaded using the user files creation API.\n#\n# Set finalizeRevision to true in the variables to seal the current revision and create a\n# new one that will appear in the item's revision history in the UI.\nmutation ItemUpdate($input: BatchUpdatePartsInput!) {\n  updateParts(input: $input) {\n    parts {\n      id\n    }\n  }\n}\n",
+                "variables": "{\n  \"input\": {\n    \"options\" : [\n      {\n        \"partRevisionGeneration\": 12345,\n        \"partRevisionId\": \"MyID\",\n        \"updateOption\": {\n          \"finalizeRevision\": false,\n          \"addFiles\": [],\n          \"removeFiles\": [],\n          \"customProperties\" : [\n            {\n              \"metadataId\": \"CustomPropertyMetadataID\",\n              \"stringValue\": \"\",\n              \"visibility\": \"INTERNAL\"\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Item Contract Search & Export",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Provides team information (specifically namespace) by lookup using the \n# user-specified custom supplier id.\n#\n# Make sure that you update the API key in the `Headers`\nquery FetchNamespaceForSupplierID($companyId: String!) {\n  clientUserInfo {\n    team {\n      rolodexCompanyByExternalId(companyExternalId: $companyId) {\n        companyTeams {\n          team {\n            namespace\n          }\n        }\n      }\n    }\n  }\n}",
+                "variables": "{\n    \"companyId\": \"exampleID\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Deletes an item.\n#\n# Will return an error if the item is used in a sourcing project or RFI\nmutation DeleteItem($itemID: ID!) {\n  partDelete(input: { partId: $itemID }) {\n    deletedPartId\n  }\n}\n",
+                "variables": "{\n  \"itemID\": \"exampleID\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Item Archive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Archives an item.\nmutation ArchiveItem($itemID: ID!) {\n  partUpdateMetadata(input: { partId: $itemID, archived: true }) {\n    part {\n      id\n    }\n  }\n}\n",
+                "variables": "{\n  \"itemID\": \"exampleID\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Queries for searching/extracting information about items"
+    },
+    {
+      "name": "Item Sync",
+      "item": [
+        {
+          "name": "Starting a Sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# You can start a new item sync transaction by using the itemSyncBeginTransaction API. \n#\n# None of the input options are required, but you can optionally name your sync for future reference.\n# Make sure to spread the transaction id so that you can use it in subsequent operations\nmutation StartItemSync($input: BeginItemSyncTransactionInput!) {\n    itemSyncBeginTransaction(input: $input){\n      itemSyncTransaction{\n        id\n      }\n    }\n}\n",
+                "variables": "{\n    \"input\": {\n        \"transactionName\": \"My Item Sync Transaction\"\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Staging Item Updates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# To add changes to the transaction, you can call the itemSyncUploadBatch api. \n#\n# The example below creates two items, one of which is a BOM. \n# “Assembly Example” is created with “My Example Item” as a subcomponent. In LightSource, any item can be a BOM if it has subcomponents.\nmutation ItemSyncUpdate($input: UploadItemSyncBatchInput!) {\n    itemSyncUploadBatch(\n      input: $input\n    ) {\n      itemSyncTransaction {\n        partCount\n      }\n    }\n}\n",
+                "variables": "{ \n    \"input\": {\n        \"syncId\": \"Vv2s13VaOd5WUg\",\n        \"partSyncBatchRequest\": {\n          \"parts\": [\n            {\n              \"externalId\": \"MyItemUniqueId\",\n              \"num\": \"MY835871\",\n              \"name\": \"My Example Item\",\n              \"category\": \"Manufacturing\",\n              \"fileExternalIds\": [],\n              \"properties\": [\n                {\n                  \"value\": \"MyValue\",\n                  \"valueType\": \"TEXT\",\n                  \"name\": \"MyProperty\",\n                  \"visibleToSuppliers\": true\n                }\n              ]\n            },\n            {\n              \"externalId\": \"AssemblyExampleId\",\n              \"num\": \"A98719\",\n              \"name\": \"Assembly Example\",\n              \"category\": \"BOM\",\n              \"fileExternalIds\": [],\n              \"properties\":[],\n              \"subcomponents\": [\n                { \"subcomponentExternalId\": \"MyItemUniqueId\", \"quantity\": \"15.172\" }\n              ]\n            }\n          ]\n        }\n      }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Syncing Files 1] Requesting Upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Fetches URLs for uploading attachments for an item sync.\n#\n# LightSource will map the files as attachments to all parts that reference the same file external ids.\n#\n# NOTE: You must first declare the file external ids as part of an item sync batch.\n# If you use an external ID that has not already been declared then you will get back a null upload url.\nmutation ItemSyncFilePrep($input: ItemSyncPrepareUploadFilesInput!) {\n    itemSyncPrepareUploadFiles(\n      input: $input\n    ) {\n        files {\n            externalId\n            # URL where you need to PUT the file.\n            uploadUrl\n            # ID you'll use to confirm with LS once your file has been uploaded.\n            pendingUploadId\n        }\n    }\n}\n",
+                "variables": "{ \n    \"input\": {\n        \"transactionId\": \"mysync\",\n        \"files\": [\n            {\n                \"externalId\": \"foo.png\",\n                \"mimeType\": \"img/png\"\n            },\n            {\n                \"externalId\": \"bar.mp4\",\n                \"mimeType\": \"video/mp4\"\n            }\n        ]\n      }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Syncing Files 2] Confirming Upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Marks a file as uploaded in LightSource.\n#\nmutation ConfirmFileUploads($input: UserFileFinalizeUploadInput!) {\n    userFileFinalizeUpload(input: $input) {\n        pendingUpload {\n            userFile {\n                id\n            }\n        }\n    }\n}\n",
+                "variables": "{ \n    \"input\": {\n        \"accessLevel\": \"PRIVATE\",\n        \"fileId\": \"My file ID\",\n        \"fileName\": \"User Facing File Name\"\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Syncing Files 3] Attaching files to sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Attaches finalized file uploads to the item sync.\n#\n# Note, the input file IDs are the userFile.id returned in the file confirmation step, not the externalIds that were set in the initial step.\nmutation AttachFilesToItemSync($input: ItemSyncAttachFilesInput!) {\n    itemSyncAttachFiles(input: $input) {\n        itemSyncTransaction {\n            id\n        }\n    }\n}\n",
+                "variables": "{ \n    \"input\": {\n        \"transactionId\": \"mysync\",\n        \"fileIds\": [\n            \"MY File ID 1\",\n            \"My File ID 2\"\n        ]\n      }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Finishing a Sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# In order to commit your sync changes and have them take effect in LightSource, you need to call the itemSyncCommitTransaction API.\n#\n# The return type of this mutation is a union with three possible states: FinishedItemSyncTransaction , ItemSyncValidationReport, InProgressItemSyncTransaction. \n# 1. If the transaction completes within 30 seconds, you will immediately receive a FinishedItemSyncTransaction payload confirming the success.\n# 2. If the transaction takes longer than 30 seconds, you’ll receive an InProgressItemSyncTransaction with the ID of the transaction that you can poll for status updates\n# 3. If there was an error committing the transaction, you’ll receive a validation report with details about what prevented the submission of the transaction.\n\nmutation ItemSyncCommit($input: CommitItemSyncTransactionInput!){\n    itemSyncCommitTransaction(input: $input){\n      result{\n        __typename\n        ... on InProgressItemSyncTransaction{\n          transactionId\n        }\n      }\n    }\n}\n",
+                "variables": "{\n    \"input\": {\n        \"transactionId\":\"Vv2s13VaOd5WUg\"\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "This folder contains requests which can be used to transactionally sync/update items\n\nItem sync is protocol API for transactionally creating items and BOMs. Because these syncs are often very large, the API is structured such that the client can incrementally update the transaction state before finally updating the state in LightSource."
+    },
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "Querying All Suppliers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# The following query allows you to fetch all of the suppliers in your My Suppliers list. We also include examples for querying the locations and contacts\nquery AllSuppliers {\n  session {\n    currentTeam {\n      rolodexCompanies(first: 9999) {\n        edges {\n          node {\n            id\n            externalId\n            displayName\n\n            # Example of querying contacts on the company\n            searchContacts(first: 9999) {\n              edges {\n                node {\n                  id\n                  displayName\n                  email\n                }\n              }\n            }\n\n            # Example of querying locations\n            teamLocations(first: 9999) {\n              edges {\n                label\n                isPrimary\n                node {\n                  id\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Query Company Team by Custom Id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Provides team information (specifically namespace) by lookup using the \n# user-specified custom supplier id.\n#\n# Make sure that you update the API key in the `Headers`\nquery FetchNamespaceForSupplierID($companyId: String!) {\n  clientUserInfo {\n    team {\n      rolodexCompanyByExternalId(companyExternalId: $companyId) {\n        companyTeams {\n          team {\n            namespace\n          }\n        }\n      }\n    }\n  }\n}",
+                "variables": "{\n    \"companyId\": \"exampleID\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Updating a Company Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "\nmutation UpdateCompany {\n  rolodexCompanyUpdate(\n    input: {\n      # Identifies the company to update\n      companyId: \"My company ID\"\n      # Optional updates below\n      displayName: \"New name\"\n    }\n  ) {\n    # Optional query with the resulting updated info\n    company {\n      id\n      displayName\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Creating an Offline Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateCompanyContact{\n  createRolodexAdhocContact(input:{\n    # Identifies the company to create the contact in\n\t\trolodexCompanyId:\"My company ID\",\n    \n    # Optional updates below\n    displayName:\"John Smith\"\n    email:\"example@email.com\"\n    title:\"CEO\"\n  }) {\n    # Optional query with the created contact info\n    createdContactEdge{\n      node{\n        id\n        displayName\n      }\n    }\n  }\n}\n",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Updating a Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation UpdateCompanyContact {\n  rolodexUpdateContact(\n    input: {\n      # Identifies the contact to update\n      contactId: \"My contact\"\n      # Optional updates below\n      displayName: \"New Name Smith\"\n      email: \"example@email.com\"\n    }\n  ) {\n    # Optional query with the created contact info\n    contact {\n      id\n      displayName\n    }\n  }\n}",
+                "variables": ""
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Various requests for querying and updating suppliers."
+    },
+    {
+      "name": "Sourcing Projects",
+      "item": [
+        {
+          "name": "Sourcing Project Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Root request for extracting all SourcingProject information\n#\n# Use the schema.graphql to determine all of the possible fields that you can query on the sourcing project search node.\nquery SourcingProjectSearch(\n  $query: String!\n  $searchOptions: SourcingProjectSearchOptions\n  $first: Int!\n) {\n  sourcingProjectSearch(\n    query: $query\n    searchOptions: $searchOptions\n    first: $first\n  ) {\n    edges {\n      node {\n        id\n        # ID\n        ord\n        # Status\n        lifecycleStage\n        # Owner\n        owner {\n          id\n          display\n          emailAddress\n        }\n        # Created timestampe\n        created\n        latestRevision {\n          # Project Name\n          title\n          # Last updated\n          lastUpdated\n          sourcingProjectParts(first: 15) {\n            edges {\n              node {\n                partRevision {\n                  name\n                  num\n                }\n                orderInfo {\n                  quantityUnit\n                  frequency\n                  recurringQuantity\n                }\n              }\n            }\n          }\n        }\n        suppliers(first: 20) {\n          edges {\n            node {\n              # Latest quote package that was submitted by this supplier.\n              latestQuotePackage {\n                ...QuotePackageData\n              }\n\n              # Snapshots of RFQ that were sent to this supplier.\n              requestsForQuote(first: 20) {\n                edges {\n                  node {\n                    # Respond by\n                    respondByDate\n                    # Send date/SP milestone\n                    sendTimestamp\n                    # Human-friendly index of the RFQ for this supplier.\n                    # Helps identify the order in which RFQs were sent.\n                    ord\n\n                    # List of quote packages submitted by this supplier on this RFQ.\n                    quotePackages(finalizedOnly: true, first: 15) {\n                      edges {\n                        node {\n                          ...QuotePackageData\n                        }\n                      }\n                    }\n                  }\n                }\n              }\n              inner {\n                ... on InvitedSupplier {\n                  email\n                }\n                ... on ConcreteSourcingProjectSupplier {\n                  supplier {\n                    team {\n                      companyInSessionTeamRolodex {\n                        # Supplier ID\n                        externalId\n                        # Supplier Name\n                        displayName\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment QuotePackageData on QuotePackage {\n  # Unique identifier for this quote package.\n  id\n  # Human friendly \"index\" id of the quote submission.\n  sendTimestamp\n  # Package level costs\n  cost(\n    includeEdt: true\n    includeTooling: true\n    useLatestRevisionOrderSchedule: true\n    range: { orderFrequency: YEARLY }\n  ) {\n    perPart {\n      partRevision {\n        part {\n          externalId\n        }\n      }\n      cost {\n        sourceCurrency\n        value\n      }\n    }\n    total {\n      sourceCurrency\n      value\n    }\n  }\n  # Get the unit price and quote for tooling and ED&T.\n  # NB: this api is subject to change (and be simplified).\n  requestedParts {\n    edges {\n      quote {\n        quoteRevision {\n          ... on QuoteRevision {\n            partBreakdown {\n              cost\n            }\n            toolBreakdown {\n              cost\n            }\n            edtBreakdown {\n              cost\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+                "variables": "{\n    \"query\": \"\",\n    \"first\": 15,\n    \"searchOptions\": {\n        \"createdAfter\": 100000000\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detailed Quote Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Fetches detailed quote data for all suppliers for the specified sourcing project.\n#\n# Since the quote data is a user defined schema, the data is not returned\n# as simple GraphQL fields. Instead, the data arrives as a tree of `metadata`\n# and `value` tuples. The metadata contains the field name and the `value` contains\n# the value.\nquery DetailedQuoteData($sourcingProjectId: ID!) {\n  sourcingProject(id: $sourcingProjectId) {\n    ord\n    latestRevision {\n      title\n    }\n    suppliers {\n      edges {\n        node {\n          ...SourcingProjectSupplierData\n          latestQuotePackage {\n            ...QuotePackageData\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment SourcingProjectSupplierData on SourcingProjectSupplier {\n  id\n  state\n  inner {\n    ... on InvitedSupplier {\n      email\n    }\n    ... on ConcreteSourcingProjectSupplier {\n      supplier {\n        team {\n          namespace\n          companyInSessionTeamRolodex {\n            externalId\n            displayName\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment QuotePackageData on QuotePackage {\n  quotes {\n    edges {\n      node {\n        ...PartQuoteData\n      }\n    }\n  }\n}\n\nfragment PartQuoteData on QuotePackagePartQuote {\n  partRevision {\n    num\n    name\n    part {\n      externalId\n    }\n  }\n  quoteViewItem {\n    quoteView {\n      ...BreakdownData\n    }\n  }\n  quoteRevision {\n    partCost: breakdown(kind: PART) {\n      cost\n    }\n    toolCost: breakdown(kind: TOOL) {\n      cost\n    }\n    edtCost: breakdown(kind: EDT) {\n      cost\n    }\n  }\n}\n\nfragment BreakdownData on QuoteView {\n  data {\n    fieldValues {\n      metadata {\n        displayName\n      }\n      value {\n        ... on QuoteViewTable {\n          rows(first: 9999) {\n            edges {\n              node {\n                fieldValues {\n                  metadata {\n                    displayName\n                  }\n                  value {\n                    ... on QuoteViewTableFieldValueInnerView {\n                      value {\n                        ...QuotedValue\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n        ... on QuoteViewTableFieldValueInnerView {\n          value {\n            ...QuotedValue\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment QuotedValue on QuoteViewValue {\n  ... on QuoteViewTextValue {\n    text\n  }\n  ... on QuoteViewScalarValue {\n    value {\n        value\n    }\n  }\n}",
+                "variables": "{\n    \"sourcingProjectId\": \"MY_PROJECT_ID\"\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Programs",
+      "item": [
+        {
+          "name": "Program Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "# Root request for extracting all Program information\n# \n# Use the schema.graphql to determine all of the possible fields that you can query on the program search node.\nquery ProgramSearch($searchOptions: ProgramSearchOptions!, $first: Int!) {\n    programSearch(searchOptions: $searchOptions, first: $first) {\n        edges {\n            node {\n                id\n                name\n                creator {\n                    display\n                    emailAddress\n                }\n            }\n        }\n    }\n}",
+                "variables": "{\n    \"first\": 15,\n    \"searchOptions\": {\n        \"query\": \"\"\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "RFI",
+      "item": [
+        {
+          "name": "RFI Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://{{lightsource_base_domain}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{lightsource_api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query RfiSearch($searchFilter: RfiEventFilterParams, $first: Int!) {\n    session {\n      id\n      currentTeam{\n        ownedRfiEvents(eventFilters:$searchFilter, first:$first){\n          edges {\n            node {\n\t\t\t\t\t\t\tid\n              name\n              description\n              creatorUser {\n                display\n                emailAddress\n              }\n            }\n          }\n        }\n      }\n    }\n}",
+                "variables": "{\n    \"first\": 15,\n    \"searchFilter\": {\n        \"draftsOnly\":false\n    }\n}"
+              }
+            },
+            "url": {
+              "raw": "https://api.{{lightsource_base_domain}}/graphql",
+              "protocol": "https",
+              "host": [
+                "api",
+                "{{lightsource_base_domain}}"
+              ],
+              "path": [
+                "graphql"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

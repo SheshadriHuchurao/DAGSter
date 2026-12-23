@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS emea_sales_volume (
+    reporting_region varchar2(200),
+    sku varchar2(30),
+    jan number(18, 6),
+    feb number(18, 6),
+    mar number(18, 6),
+    apr number(18, 6),
+    may number(18, 6),
+    jun number(18, 6),
+    jul number(18, 6),
+    aug number(18, 6),
+    sep number(18, 6),
+    oct number(18, 6),
+    nov number(18, 6),
+    dec number(18, 6),
+    full_year number(18, 6),
+    month varchar2(30),
+    year number(4),
+    purpose varchar2(300),
+    _loaded_at timestamp_tz NOT NULL,
+    _file_name char(60) NOT NULL
+);

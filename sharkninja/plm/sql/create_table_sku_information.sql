@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS sku_information (
+    sku_id CHAR(11) NOT NULL,
+    sku_code VARCHAR(50) NOT NULL,
+    oem VARCHAR(50),
+    qty_per_master_carton INT,
+    master_carton_length FLOAT,
+    master_carton_width FLOAT,
+    master_carton_height FLOAT,
+    color_box_length FLOAT,
+    color_box_width FLOAT,
+    color_box_height FLOAT,
+    single_unit_weight_including_accessories FLOAT,
+    single_unit_weight_excluding_accessories FLOAT,
+    master_carton_weight_with_units_accessories FLOAT,
+    color_box_weight_with_units_accessories FLOAT,
+    single_unit_length FLOAT,
+    single_unit_width FLOAT,
+    single_unit_height FLOAT,
+    _loaded_at TIMESTAMP_TZ NOT NULL,
+    _file_name CHAR(30) NOT NULL,
+    PRIMARY KEY (sku_id, _file_name)
+);

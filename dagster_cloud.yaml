@@ -1,0 +1,4 @@
+locations:
+  - location_name: SharkNinja
+    code_source:
+      module_name: sharkninja.definitions

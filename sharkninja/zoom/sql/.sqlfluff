@@ -1,0 +1,11 @@
+[sqlfluff:templater:python:context]
+
+date_=2025-02-05
+file=engagement-reports/2024/08/07.csv.gz
+data_set_name=engagement_reports
+primary_key=engagement_id
+destination_column_names=engagement_id,channels,direction
+batch_column_names=a_batch.engagement_id,a_batch.channels
+batch_table_name=a_batch
+join_condition=a.engagement_id = b.engagement_id
+update_assignments=a.channels = a_batch.channels

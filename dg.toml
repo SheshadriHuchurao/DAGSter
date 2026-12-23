@@ -1,0 +1,5 @@
+directory_type = "project"
+
+[project]
+root_module = "sharkninja"
+code_location_target_module = "sharkninja.definitions"

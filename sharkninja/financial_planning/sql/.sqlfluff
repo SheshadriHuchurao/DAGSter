@@ -1,0 +1,5 @@
+[sqlfluff:templater:python:context]
+
+# select_run_row_count.sql
+table_name=DUMMY_TABLE
+object_name=a.csv.gz

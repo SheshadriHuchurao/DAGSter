@@ -1,0 +1,20 @@
+source: DGL_SFTP
+target: SNOWFLAKE
+
+defaults:
+  mode: full-refresh
+  object: 'DGL.{stream_file_folder}_{stream_file_name}'
+
+streams:
+  "SHARKEDI/":
+    object: 'DGL.SHARKEDI'
+    columns:
+      '*': string
+    source_options:
+      format: xlsx
+      sheet: "SHARK EDI!C:BE"
+
+env:
+  SLING_SAMPLE_SIZE: 2000
+  SLING_LOADED_AT_COLUMN: timestamp
+  SLING_STREAM_URL_COLUMN: true

@@ -1,0 +1,44 @@
+*.egg-info
+.coverage
+build/
+.env
+.idea/
+.mypy_cache/
+.playwright-mcp/
+.pylint.d/
+.python-version
+.tmp*
+.venv
+.vs/
+.vscode/
+*.egg-info
+*.stats
+**/__pycache__/
+**/.DS_Store
+**/.env
+**/.venv
+**/tmp_*/
+**/tmp*/
+build/
+data
+domo_*_chunk*.csv.gz
+quickstart_etl.egg-info/
+tmp*
+*.p8
+*.pub
+rsa*
+*.log
+uv.lock
+
+# local development
+.agents/skills
+.claude/skills/dagster-expert
+# personal setting that shouldn't be committed
+.claude/settings*.json
+claude_analytics_*/
+# TikTok Shop local download dirs. ``TableConfig.local_dir`` is a bare
+# relative name, so a local run writes these under the working directory.
+tiktok_shop_*/
+skills-lock.json
+dagster.code-workspace
+*plan*.md

@@ -1,0 +1,1 @@
+"""Northbeam assets package."""

@@ -1,0 +1,9 @@
+[sqlfluff:templater:python:context]
+
+schema_name=NUBIMETRICS
+file_format=NUBIMETRICS.NUBIMETRICS_JSON_FORMAT
+categories_table=NUBIMETRICS.CATEGORIES
+sales_listings_table=NUBIMETRICS.SALES_LISTINGS
+load_buffer_table=NUBIMETRICS.SALES_LISTINGS_LOAD_BUFFER
+stage_name=NUBIMETRICS.SALES_LISTINGS_STAGE
+file_path=example-run/sales_listings.json

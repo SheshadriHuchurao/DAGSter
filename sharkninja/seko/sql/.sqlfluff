@@ -1,0 +1,11 @@
+[sqlfluff:templater:python:context]
+
+# column_order.sql
+table_name=DUMMY_TABLE
+
+# invoices_short_in_new_table.sql
+old_table=DUMMY_OLD_TABLE
+new_table=DUMMY_NEW_TABLE
+
+# tables_like.sql
+name_pattern=DUMMY_PATTERN

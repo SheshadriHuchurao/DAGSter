@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS interactions (
+    start_time TIMESTAMP_TZ NOT NULL,
+    duration INT NOT NULL,
+    queue_id CHAR(22),
+    queue_name VARCHAR,
+    interaction_id VARCHAR(300) PRIMARY KEY NOT NULL,
+    agent_name VARCHAR NOT NULL,
+    channel_type VARCHAR(8) NOT NULL,
+    associated_ids ARRAY,
+    engagement_id CHAR(22),
+    direction VARCHAR(8),
+    disposition VARCHAR,
+    silence_event_count INT,
+    crosstalk_event_count INT,
+    hold_event_count INT,
+    scorecard_name VARCHAR,
+    evaluation_score FLOAT,
+    sentiment_score FLOAT,
+    engagement_score FLOAT,
+    primary_language VARCHAR,
+    screen_recording_status VARCHAR(11) NOT NULL,
+    _loaded_at TIMESTAMP_TZ NOT NULL
+);

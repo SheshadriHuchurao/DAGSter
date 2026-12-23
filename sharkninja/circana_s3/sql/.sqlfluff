@@ -1,0 +1,14 @@
+[sqlfluff:templater:python:context]
+
+history_table=_LOAD_HISTORY
+table_name=CIRCANA_BRAND
+staging_table=_STG_CIRCANA_BRAND
+table_name_literal=CIRCANA_BRAND
+column_name=NEW_COLUMN
+column_list=DOLLARS
+raw_filename_column=_RAW_FILENAME
+loaded_at_column=_LOADED_AT
+raw_filename=s3://sn-prod-circana/us/coffee.csv
+file_source=coffee.csv
+s3_key=us/coffee.csv
+etag=abc123

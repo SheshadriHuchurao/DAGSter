@@ -1,0 +1,7 @@
+[sqlfluff:templater:python:context]
+
+schema_name=DUMMY_SCHEMA
+table_name=DUMMY_SCHEMA.DUMMY_TABLE
+stage_name=DUMMY_SCHEMA.DUMMY_STAGE
+file_path=DUMMY_PATH/DUMMY.json
+file_format=DUMMY_SCHEMA.DUMMY_FORMAT

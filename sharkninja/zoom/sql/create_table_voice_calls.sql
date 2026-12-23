@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS voice_calls (
+    engagement_id CHAR(22) NOT NULL PRIMARY KEY,
+    direction VARCHAR(8) NOT NULL,
+    call_legs ARRAY NOT NULL,
+    distributions ARRAY NOT NULL,
+    types ARRAY,
+    caller_number_type VARCHAR(22),
+    callee_number_type VARCHAR(22),
+    start_time TIMESTAMP_TZ NOT NULL,
+    end_time TIMESTAMP_TZ NOT NULL,
+    total_duration INT NOT NULL,
+    queues ARRAY NOT NULL,
+    agents ARRAY NOT NULL,
+    flows ARRAY NOT NULL,
+    country_name VARCHAR,
+    recorded BOOLEAN NOT NULL,
+    monitored BOOLEAN NOT NULL,
+    inbox BOOLEAN NOT NULL,
+    result VARCHAR(30),
+    calling_party VARCHAR(8),
+    charge VARCHAR,
+    rates ARRAY,
+    CONSTRAINT fkey FOREIGN KEY (engagement_id)
+    REFERENCES engagement_reports (engagement_id)
+);

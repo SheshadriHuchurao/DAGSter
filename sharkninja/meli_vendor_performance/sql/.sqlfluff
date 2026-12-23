@@ -1,0 +1,4 @@
+[sqlfluff:templater:python:context]
+
+# drop_batch_table.sql
+batch_table_name=a_batch

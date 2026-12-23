@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS journeys (
+    global_engagement_id VARCHAR NOT NULL PRIMARY KEY,
+    direction VARCHAR(8) NOT NULL,
+    channels ARRAY NOT NULL,
+    ani_from VARCHAR NOT NULL,
+    dnis_to VARCHAR NOT NULL,
+    start_time TIMESTAMP_TZ NOT NULL,
+    consumer_number VARCHAR,
+    queues ARRAY NOT NULL,
+    users ARRAY NOT NULL,
+    teams ARRAY NOT NULL,
+    call_queues ARRAY NOT NULL,
+    zoom_phone_users ARRAY NOT NULL,
+    shared_line_groups ARRAY NOT NULL,
+    auto_receptionists ARRAY NOT NULL,
+    common_areas ARRAY NOT NULL,
+    zoom_rooms ARRAY NOT NULL,
+    inter_ops ARRAY NOT NULL,
+    _loaded_at TIMESTAMP_TZ NOT NULL
+);

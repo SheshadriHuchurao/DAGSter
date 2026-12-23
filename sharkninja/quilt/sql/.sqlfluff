@@ -1,0 +1,10 @@
+[sqlfluff:templater:python:context]
+
+runs_table=QUILT.RUNS
+answers_table=QUILT.ANSWERS
+components_table=QUILT.COMPONENTS
+product_response_pools_table=QUILT.PRODUCT_RESPONSE_POOLS
+table=QUILT.RUNS
+pattern=.*[.]json
+stage_name=QUILT.DELIVERY_STAGE
+run_id=example-run-id

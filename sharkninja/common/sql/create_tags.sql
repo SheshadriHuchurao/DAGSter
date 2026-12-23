@@ -1,0 +1,3 @@
+CREATE TAG IF NOT EXISTS git_hub_repo;
+CREATE TAG IF NOT EXISTS dagster_job;
+CREATE TAG IF NOT EXISTS dagster_op;

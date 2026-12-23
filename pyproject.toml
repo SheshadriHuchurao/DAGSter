@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.dagster]
+module_name = "sharkninja.definitions"
+code_location_name = "SharkNinja"
+
+[tool.black]
+line-length = 79
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.mypy]
+disable_error_code = "import-untyped"
+
+[tool.sqlfluff.core]
+dialect = "snowflake"
+templater = "python"
+exclude_rules = " RF04,RF05"

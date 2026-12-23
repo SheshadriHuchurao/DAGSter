@@ -1,0 +1,43 @@
+[sqlfluff:templater:python:context]
+
+data_set_name=RETAILER_POS_RETURNS.ACME_RETAIL
+staging_table_name=RETAILER_POS_RETURNS.ACME_RETAIL__STAGING
+file=acme-retail.acme_retail.csv.gz
+stage_name=acme_retail_stage
+decimal_columns='NET_COST', 'EXTENDED_COST'
+force_varchar_columns='RETURN_RATE'
+stage_as_varchar=FALSE
+
+# get_column_types.sql / get_column_ddl_types.sql / get_numeric_scales.sql /
+# create_backfill_claim_tables.sql / lock_backfill_claim_table.sql /
+# select_backfill_claim_row.sql / upsert_backfill_claim.sql /
+# delete_backfill_reservation.sql / delete_backfill_claim.sql
+domain_name=RETAILER_POS_RETURNS
+
+# select_backfill_claim_row.sql / upsert_backfill_claim.sql /
+# delete_backfill_reservation.sql / delete_backfill_claim.sql
+retailer_key=home_depot
+run_id=11111111-1111-1111-1111-111111111111
+
+# delete_backfill_reservation.sql
+reservation_id=RESERVATION:home_depot
+
+# add_column.sql
+# No spaces: also reused unquoted by drop_column.sql/set_column_not_null.sql
+# below, which would otherwise parse as multiple tokens.
+column_name=RATE
+column_type=VARCHAR
+
+# copy_column_value.sql -- also reused unquoted by
+# widen_column_to_varchar/move_column_to_end's _restartable_column_rebuild
+target_column=RATE__WIDENED
+source_expression=RATE
+
+# rename_column.sql -- also reused unquoted by the same helper
+old_name=RATE__WIDENED
+new_name=RATE
+
+# insert_from_table.sql -- reuses data_set_name above
+batch_table_name=RETAILER_POS_RETURNS.ACME_RETAIL__STAGING
+destination_column_names=return_id, sku
+batch_column_names=a_batch.return_id, a_batch.sku
